@@ -35,7 +35,7 @@ namespace PrinterceptorTweaks
 
         internal static void Tick()
         {
-            if (!Mod.Options.AutoIntercept || AutoIntercepting || Immigration.Instance == null ||
+            if (AutoIntercepting || Immigration.Instance == null ||
                 !Immigration.Instance.ImmigrantsAvailable)
                 return;
 
@@ -43,19 +43,23 @@ namespace PrinterceptorTweaks
             {
                 if (!CanIntercept(instance))
                     continue;
+                var control = instance.GetComponent<PrinterceptorAutoIntercept>();
+                if (control == null || !control.Enabled)
+                    continue;
                 try
                 {
                     AutoIntercepting = true;
+                    int before = Count(instance);
                     instance.Intercept();
-                    var notification = new Notification(
-                        "Printerceptor intercepted a printer charge. (" + Count(instance) + "/9)",
-                        NotificationType.Neutral, click_focus: instance.gameObject.transform);
-                    notification.playSound = false;
-                    var notifier = instance.GetComponent<Notifier>();
-                    if (notifier != null)
-                        notifier.Add(notification, "");
-                    else if (NotificationManager.Instance != null)
-                        NotificationManager.Instance.AddNotification(notification);
+                    int after = Count(instance);
+                    if (after > before)
+                    {
+                        var notification = new Notification(
+                            "Printerceptor intercepted a printer charge. (" + after + "/9)",
+                            NotificationType.Neutral, click_focus: instance.gameObject.transform);
+                        notification.playSound = false;
+                        instance.gameObject.AddOrGet<Notifier>().Add(notification, "");
+                    }
                 }
                 finally
                 {

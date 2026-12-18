@@ -11,11 +11,6 @@ namespace PrinterceptorTweaks
     {
         [Option("Require discovery", "Only print discovered seeds and critter families. Beetas are always available.")]
         public bool RequireDiscovery { get; set; }
-
-        [Option("Automatically intercept charges", "Intercept available Printing Pod charges until the Printerceptor holds nine.")]
-        public bool AutoIntercept { get; set; }
-
-        public ModOptions() { RequireDiscovery = true; AutoIntercept = true; }
     }
 
     public sealed class Mod : UserMod2

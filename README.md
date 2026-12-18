@@ -7,11 +7,11 @@ All design and gameplay decisions made by humans. Coded with AI
 - Seeds require discovery. A base critter egg becomes available when the colony discovers any egg or animal in its family. Beetas are always available.
 - Undiscovered options remain visible, greyed out and labelled “not yet discovered”. They cannot be printed.
 - The Printerceptor stores nine Printing Pod charges. Each print still costs three charges and the normal Data Banks. Unused charges remain stored.
-- Automatic interception is enabled by default. Each interception displays a neutral notification with the current charge count. It stops at nine and requires an unlocked, operational Printerceptor.
+- Automatic interception is enabled by default per Printerceptor. Each interception displays a grey notification with the current charge count. It stops at nine and requires an unlocked, operational Printerceptor.
 
 ## Options
 
-Open the mod's Options in the game’s Mods screen. Disable **Require discovery** to restore unrestricted printing. Disable **Automatically intercept charges** for manual interception. Restart after changing options.
+Open the mod's Options in the game’s Mods screen to disable **Require discovery**. Restart after changing that option. Select a Printerceptor in-game and use its **Auto intercept: ON/OFF** action to toggle automatic interception for that building. The setting is saved with the colony.
 
 ## Install
 
