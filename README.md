@@ -24,3 +24,7 @@ Run ` .\build_printerceptor_mod.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\O
 ## License
 
 PLib is distributed under the MIT license. See [third-party license](mod/third_party_software_license.md).
+
+## Preview artwork
+
+The Printerceptor building image is Klei artwork from the [ONI Biligame wiki](https://wiki.biligame.com/oni/%E6%89%93%E5%8D%B0%E6%88%AA%E8%83%BD%E4%BB%AA). The original is in `assets/printerceptor_wiki_building.png`.
