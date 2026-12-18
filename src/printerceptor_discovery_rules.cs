@@ -38,7 +38,6 @@ namespace PrinterceptorTweaks
             var groups = EggCrackerConfig.EggsBySpecies;
             if (groups == null || groups.Count == 0)
             {
-                families = result;
                 return;
             }
             foreach (var group in groups.Values)
