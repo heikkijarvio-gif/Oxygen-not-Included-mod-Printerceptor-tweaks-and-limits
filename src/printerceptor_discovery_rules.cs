@@ -19,7 +19,7 @@ namespace PrinterceptorTweaks
 
             EnsureFamilies();
             List<Tag> family;
-            if (families.TryGetValue(item, out family))
+            if (families != null && families.TryGetValue(item, out family))
             {
                 foreach (var tag in family)
                     if (discoveries.IsDiscovered(tag))
