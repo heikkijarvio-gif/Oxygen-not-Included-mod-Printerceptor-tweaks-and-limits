@@ -16,11 +16,13 @@ namespace PrinterceptorTweaks
         protected override void OnSpawn()
         {
             base.OnSpawn();
+            ChargeControl.Register(this);
             refreshHandle = Subscribe((int)GameHashes.RefreshUserMenu, RefreshMenu);
         }
 
         protected override void OnCleanUp()
         {
+            ChargeControl.Unregister(this);
             Unsubscribe(ref refreshHandle);
             base.OnCleanUp();
         }

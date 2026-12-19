@@ -13,8 +13,8 @@ namespace PrinterceptorTweaks
     {
         internal const int Capacity = 9;
         internal const int PrintCost = 3;
-        private static readonly HashSet<HijackedHeadquarters.Instance> Active =
-            new HashSet<HijackedHeadquarters.Instance>();
+        private static readonly HashSet<PrinterceptorAutoIntercept> Active =
+            new HashSet<PrinterceptorAutoIntercept>();
         internal static bool AutoIntercepting;
 
         internal static int Count(HijackedHeadquarters.Instance instance)
@@ -24,14 +24,14 @@ namespace PrinterceptorTweaks
 
         internal static bool CanIntercept(HijackedHeadquarters.Instance instance)
         {
-            return instance != null && instance.gameObject != null &&
+            return instance != null && instance.sm != null &&
                 ImmigrantScreen.instance != null && Immigration.Instance != null && Immigration.Instance.ImmigrantsAvailable &&
                 instance.sm.passcodeUnlocked.Get(instance) &&
                 HijackedHeadquarters.IsOperational(instance) && Count(instance) < Capacity;
         }
 
-        internal static void Register(HijackedHeadquarters.Instance instance) { Active.Add(instance); }
-        internal static void Unregister(HijackedHeadquarters.Instance instance) { Active.Remove(instance); }
+        internal static void Register(PrinterceptorAutoIntercept control) { Active.Add(control); }
+        internal static void Unregister(PrinterceptorAutoIntercept control) { Active.Remove(control); }
 
         internal static void Tick()
         {
@@ -39,12 +39,14 @@ namespace PrinterceptorTweaks
                 !Immigration.Instance.ImmigrantsAvailable)
                 return;
 
-            foreach (var instance in Active.ToArray())
+            // Unity objects compare equal to null after their native building is destroyed.
+            Active.RemoveWhere(control => control == null);
+            foreach (var control in Active.ToArray())
             {
-                if (!CanIntercept(instance))
-                    continue;
-                var control = instance.GetComponent<PrinterceptorAutoIntercept>();
                 if (control == null || !control.Enabled)
+                    continue;
+                var instance = control.GetSMI<HijackedHeadquarters.Instance>();
+                if (!CanIntercept(instance))
                     continue;
                 try
                 {
@@ -78,24 +80,6 @@ namespace PrinterceptorTweaks
         internal static int RemainingAfterPrint(HijackedHeadquarters.Instance instance)
         {
             return Math.Max(0, Count(instance) - PrintCost);
-        }
-    }
-
-    [HarmonyPatch(typeof(HijackedHeadquarters.Instance), "StartSM")]
-    internal static class RegisterPrinterceptor
-    {
-        private static void Postfix(HijackedHeadquarters.Instance __instance)
-        {
-            ChargeControl.Register(__instance);
-        }
-    }
-
-    [HarmonyPatch(typeof(HijackedHeadquarters.Instance), "StopSM")]
-    internal static class UnregisterPrinterceptor
-    {
-        private static void Prefix(HijackedHeadquarters.Instance __instance)
-        {
-            ChargeControl.Unregister(__instance);
         }
     }
 
