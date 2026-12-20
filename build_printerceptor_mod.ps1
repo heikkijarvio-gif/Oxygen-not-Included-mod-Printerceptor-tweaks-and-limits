@@ -36,7 +36,21 @@ foreach ($reference in $references) {
 $arguments += Get-ChildItem (Join-Path $PSScriptRoot 'src') -Filter '*.cs' | ForEach-Object FullName
 & $compiler @arguments
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $LASTEXITCODE" }
-$output = Join-Path $PSScriptRoot 'mod\PrinterceptorTweaks.dll'
+$buildDir = Join-Path $PSScriptRoot 'bin'
+New-Item -ItemType Directory -Force $buildDir | Out-Null
+$output = Join-Path $buildDir 'PrinterceptorTweaks.dll'
 & (Join-Path $repack 'tools\ILRepack.exe') /ndebug "/out:$output" "/lib:$managed" "/lib:$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319" "$cache\PrinterceptorTweaks.dll" $plibDll
 if ($LASTEXITCODE -ne 0) { throw "Assembly merge failed: $LASTEXITCODE" }
-Write-Output "Built $output"
+$versionLine = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'mod\mod_info.yaml') |
+    Where-Object { $_ -match '^version:\s*\S+' } | Select-Object -First 1
+if (-not $versionLine) { throw 'Missing version in mod_info.yaml.' }
+$version = ($versionLine -replace '^version:\s*', '').Trim()
+if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid mod version: $version" }
+$modDir = Join-Path $PSScriptRoot 'mod'
+$versioned = Join-Path $modDir ("PrinterceptorTweaks_v{0}.dll" -f $version)
+Get-ChildItem -LiteralPath $modDir -Filter 'PrinterceptorTweaks_v*.dll' |
+    Where-Object { $_.FullName -ne $versioned } | ForEach-Object {
+        Move-Item -LiteralPath $_.FullName -Destination (Join-Path $buildDir ("previous_{0}_{1}" -f [guid]::NewGuid(), $_.Name))
+    }
+Copy-Item -LiteralPath $output -Destination $versioned -Force
+Write-Output "Built $versioned"
